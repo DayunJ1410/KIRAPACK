@@ -1,0 +1,76 @@
+# ==========================================
+# 1. Biến môi trường & Bảo mật (API Keys)
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# ==========================================
+# 2. Cấu hình IDE & Trình soạn thảo (VS Code)
+# ==========================================
+.vscode/
+*.code-workspace
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+*~
+
+# ==========================================
+# 3. Hệ điều hành (Windows & macOS) & File tạm
+# ==========================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+*.tmp
+*.temp
+*.bak
+*.cache
+
+# File Log
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# 4. Thư viện nặng & File Build / Biên dịch
+# ==========================================
+node_modules/
+bower_components/
+.pnp/
+.pnp.js
+
+# Thư mục build & deploy cục bộ
+dist/
+build/
+out/
+.cache/
+.parcel-cache/
+.vercel/
+.netlify/
+
+# File thực thi & biên dịch nhị phân
+*.exe
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.out
