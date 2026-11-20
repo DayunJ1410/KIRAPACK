@@ -1,0 +1,746 @@
+/* =========================================================
+   1. CSS VARIABLES (:root) — Bảng màu, Kích thước & Z-Index
+   Đồng bộ hằng số Z_INDEX từ Data Contract
+   ========================================================= */
+:root {
+  /* Màu nền & Pastel Wireframe Palette */
+  --bg-letterbox: #18161f;
+  --bg-wall-placeholder: #fdf6fb;
+  --bg-desk-placeholder: #f4ecff;
+  --surface-panel: rgba(255, 255, 255, 0.88);
+  --surface-slot: rgba(255, 255, 255, 0.72);
+
+  /* Màu nhấn & viền nét đứt Wireframe */
+  --color-primary: #ff6b9d;
+  --color-primary-dark: #e45084;
+  --color-accent: #8f7ae6;
+  --color-coin: #f6b93b;
+  --color-danger: #ff4757;
+  --color-text: #2e293a;
+  --color-text-muted: #726a85;
+  --border-wire: rgba(143, 122, 230, 0.45);
+  --border-solid: rgba(46, 41, 58, 0.14);
+
+  /* Kích thước khung & ngăn kéo */
+  --hud-gap: 16px;
+  --drawer-width: 31%;
+  --drawer-min-width: 260px;
+  --drawer-max-width: 380px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 8px 20px rgba(46, 41, 58, 0.12);
+  --transition-fast: 180ms ease;
+  --transition-drawer: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Phân tầng Z-Index rõ ràng:
+     Canvas 3D < Vật phẩm 2D (Data Contract) < HUD 2D < Welcome Overlay < Modal < Dragging */
+  --z-canvas-3d: 1;
+  --z-base-merch: 20;
+  --z-sleeve: 30;
+  --z-toploader: 40;
+  --z-carton: 42;
+  --z-washi: 45;
+  --z-sticker: 50;
+  --z-hud-2d: 100;
+  --z-welcome-overlay: 300;
+  --z-modal: 500;
+  --z-dragging: 999;
+}
+
+/* =========================================================
+   2. RESET & VIEWPORT WRAPPER (Tỷ lệ 16:9 cố định)
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-letterbox);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--color-text);
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+/* Khung sân khấu chuẩn 16:9, tự co giãn vừa màn hình mà không bị tràn */
+.viewport-wrapper {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--bg-wall-placeholder);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+/* Class tiện ích ẩn hoàn toàn tầng không hoạt động */
+.hidden {
+  display: none !important;
+}
+
+.wireframe-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px dashed var(--border-wire);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* =========================================================
+   3. TẦNG 1: NỀN CANVAS 3D (#canvas-3d-layer)
+   ========================================================= */
+.layer-canvas-3d {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-canvas-3d);
+}
+
+#three-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Khối giữ chỗ giả lập tường + mặt bàn 3D để kiểm thử layout */
+.canvas-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.canvas-placeholder__wall {
+  flex: 0 0 52%;
+  background: linear-gradient(180deg, #fff5fa 0%, #f7effd 100%);
+  border-bottom: 3px solid rgba(143, 122, 230, 0.25);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.canvas-placeholder__desk {
+  flex: 1;
+  background: linear-gradient(180deg, #efe7ff 0%, #e5dafc 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+/* =========================================================
+   4. TẦNG 2: MÀN HÌNH CHÀO MỪNG (#welcome-overlay)
+   ========================================================= */
+.layer-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-welcome-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5% 6% 4%;
+  background: rgba(255, 250, 254, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+/* --- 4.1. Rèm lượn sóng, rèm thả 2 bên và 2 ngôi sao treo --- */
+.welcome-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.curtain-scallops {
+  position: absolute;
+  top: 0;
+  left: -2%;
+  width: 104%;
+  height: 13%;
+  display: flex;
+}
+
+.curtain-scallops span {
+  flex: 1;
+  background: rgba(255, 198, 220, 0.82);
+  border: 2px dashed var(--color-primary);
+  border-top: none;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.curtain-drape {
+  position: absolute;
+  top: 10%;
+  bottom: 18%;
+  width: 10%;
+  background: rgba(255, 214, 230, 0.38);
+  border-style: dashed;
+  border-color: var(--color-primary);
+  border-width: 0 2px;
+}
+
+.curtain-drape--left {
+  left: 6%;
+}
+
+.curtain-drape--right {
+  right: 6%;
+}
+
+.hanging-star {
+  position: absolute;
+  top: 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hanging-star--left {
+  left: 5.5%;
+}
+
+.hanging-star--right {
+  right: 5.5%;
+}
+
+.hanging-star__string {
+  width: 2px;
+  height: clamp(28px, 6vh, 56px);
+  border-left: 2px dashed var(--color-primary);
+}
+
+.hanging-star__shape {
+  font-size: clamp(1.4rem, 3vw, 2.3rem);
+  line-height: 1;
+  color: var(--color-primary);
+  text-shadow: 0 4px 10px rgba(255, 107, 157, 0.3);
+}
+
+/* --- 4.2. Logo KIRA PACK --- */
+.welcome-brand {
+  position: relative;
+  margin-top: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 2;
+}
+
+.welcome-brand__sub {
+  align-self: flex-end;
+  margin-right: 4px;
+  margin-bottom: -6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: clamp(0.75rem, 1.4vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.welcome-brand__main {
+  font-size: clamp(2.6rem, 6.8vw, 5.2rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  color: #ffffff;
+  -webkit-text-stroke: 3px var(--color-primary);
+  text-shadow: 0 8px 0 rgba(255, 107, 157, 0.28);
+}
+
+/* --- 4.3. Vùng mặt bàn bấm Start --- */
+.welcome-desk-trigger {
+  position: relative;
+  z-index: 2;
+  width: 68%;
+  height: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.desk-start-hotspot {
+  width: 100%;
+  height: 100%;
+  border: 2.5px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.desk-start-hotspot:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.desk-start-hotspot__icons {
+  display: flex;
+  gap: 28px;
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+  color: var(--color-primary);
+}
+
+.desk-start-hotspot__cta {
+  padding: 10px 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: clamp(0.82rem, 1.3vw, 1rem);
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+}
+
+/* =========================================================
+   5. TẦNG 3: HUD 2D TRẠNG THÁI THỰC HIỆN (#hud-2d-layer)
+   ========================================================= */
+.layer-hud-2d {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud-2d);
+  pointer-events: none; /* Không chặn thao tác xoay/click xuống Canvas 3D */
+}
+
+/* --- 5.1. Thanh HUD trên cùng --- */
+.hud-topbar {
+  position: absolute;
+  top: var(--hud-gap);
+  left: var(--hud-gap);
+  right: var(--hud-gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+/* Góc trên bên trái: xếp dọc Merch/Pack & Decor Shop */
+.hud-top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-wire);
+  background: var(--surface-panel);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hud-action-btn:hover,
+.hud-action-btn.is-active {
+  border-style: solid;
+  border-color: var(--color-primary);
+  transform: translateX(2px);
+}
+
+.hud-action-btn__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 107, 157, 0.14);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+}
+
+/* Góc trên bên phải: Điện thoại + User PFP + Coin */
+.hud-top-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.hud-phone-btn {
+  position: relative;
+  width: 48px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-wire);
+  background: var(--surface-panel);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast);
+}
+
+.hud-phone-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.notify-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  border: 2px solid #ffffff;
+  opacity: 0;
+}
+
+.notify-dot.is-visible {
+  opacity: 1;
+}
+
+.hud-user-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.user-pfp {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--color-primary);
+  background: var(--surface-panel);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-coin);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-soft);
+  font-weight: 800;
+}
+
+.coin-pill__value {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-pill__unit {
+  font-size: 0.68rem;
+  color: #b7791f;
+  letter-spacing: 0.05em;
+}
+
+/* --- 5.2. Ngăn kéo vật phẩm bên trái (#inventory-drawer) --- */
+.inventory-drawer {
+  position: absolute;
+  top: var(--hud-gap);
+  left: var(--hud-gap);
+  bottom: 64px;
+  width: clamp(var(--drawer-min-width), var(--drawer-width), var(--drawer-max-width));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--color-accent);
+  background: var(--surface-panel);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+  z-index: 120;
+
+  /* Trạng thái đóng mặc định: trượt ẩn sang mép trái, chỉ chừa nút gạt */
+  transform: translateX(calc(-100% - var(--hud-gap)));
+  transition: transform var(--transition-drawer);
+}
+
+.inventory-drawer.is-open {
+  transform: translateX(0);
+}
+
+/* Nút gạt mở/đóng gắn cạnh phải của ngăn kéo */
+.drawer-toggle-tab {
+  position: absolute;
+  top: 18px;
+  right: -40px;
+  width: 40px;
+  height: 54px;
+  border: 2px solid var(--color-accent);
+  border-left: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--surface-panel);
+  color: var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.drawer-toggle-tab__arrow {
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  transition: transform var(--transition-drawer);
+}
+
+.inventory-drawer.is-open .drawer-toggle-tab__arrow {
+  transform: rotate(180deg);
+}
+
+/* Thanh tab phân loại bên trong ngăn kéo */
+.drawer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed var(--border-wire);
+}
+
+.drawer-tab {
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-wire);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.drawer-tab:hover,
+.drawer-tab.is-active {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* Lưới vật phẩm 3 cột theo phác thảo */
+.drawer-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.drawer-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-wire);
+  background: var(--surface-slot);
+  color: var(--color-text);
+  cursor: grab;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.drawer-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.drawer-slot--upload {
+  border-color: var(--color-primary);
+  background: rgba(255, 107, 157, 0.1);
+  cursor: pointer;
+}
+
+.drawer-slot__preview {
+  width: 100%;
+  aspect-ratio: 55 / 85; /* Tỷ lệ chuẩn Photocard 55:85 */
+  border-radius: 6px;
+  border: 1px dashed rgba(46, 41, 58, 0.22);
+  background: rgba(244, 236, 255, 0.75);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+.drawer-slot--upload .drawer-slot__preview {
+  color: var(--color-primary);
+  font-size: 1.3rem;
+}
+
+.drawer-slot__label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* --- 5.3. Vùng thao tác đóng gói 2D trên mặt bàn --- */
+.packing-workspace {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 58px;
+  pointer-events: none;
+}
+
+/* Phôi đóng gói trung tâm (BaseMerchItem -> Sticker) */
+.package-dropzone {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  height: 78%;
+  aspect-ratio: 55 / 85;
+  z-index: var(--z-base-merch);
+  border: 2.5px dashed var(--color-primary);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 8px;
+  pointer-events: auto;
+}
+
+.package-dropzone small {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+}
+
+/* Khay Sleeve & Toploader đặt bên phải mặt bàn theo phác thảo */
+.desk-quick-trays {
+  position: absolute;
+  right: 12%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.quick-tray {
+  width: clamp(78px, 8.5vw, 118px);
+  height: clamp(58px, 10vh, 84px);
+  border: 2px dashed var(--border-wire);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.6);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.quick-tray--sleeve {
+  z-index: var(--z-sleeve);
+}
+
+.quick-tray--toploader {
+  z-index: var(--z-toploader);
+}
+
+/* --- 5.4. Thanh nút dưới đáy --- */
+.hud-bottom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.pill-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-solid);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast);
+}
+
+.pill-btn:hover {
+  transform: translateY(-2px);
+}
+
+.pill-btn--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.pill-btn--secondary {
+  background: var(--surface-panel);
+  color: var(--color-text);
+}
+
+.pill-btn--ghost {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--color-text-muted);
+}
+
+/* =========================================================
+   6. TẦNG MODAL & TRẠNG THÁI KÉO VẬT PHẨM
+   ========================================================= */
+.layer-modal {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(24, 22, 31, 0.35);
+  display: grid;
+  place-items: center;
+}
+
+.is-dragging {
+  z-index: var(--z-dragging) !important;
+  cursor: grabbing !important;
+}

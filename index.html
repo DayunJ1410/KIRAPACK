@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIRAPACK — Photocard &amp; Merch Packing Simulator</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <!-- =========================================================
+       KHUNG HIỂN THỊ CHUẨN 16:9 (Viewport Wrapper)
+       data-mode khớp APP_MODES: "HOME" | "PACKING" | "DECOR"
+       ========================================================= -->
+  <main id="app-stage" class="viewport-wrapper" data-mode="HOME">
+
+    <!-- =======================================================
+         TẦNG 1: NỀN CANVAS 3D (#canvas-3d-layer)
+         Nằm dưới cùng, chiếm 100% khung 16:9
+         ======================================================= -->
+    <section id="canvas-3d-layer" class="layer-canvas-3d" aria-label="Không gian bàn làm việc 3D">
+      <canvas id="three-canvas"></canvas>
+
+      <!-- Khối giữ chỗ Wireframe cho nền 3D (xóa khi gắn Three.js thật) -->
+      <div class="canvas-placeholder" aria-hidden="true">
+        <div class="canvas-placeholder__wall">
+          <span class="wireframe-tag">TẦNG 1: CANVAS 3D — TƯỜNG PEGBOARD (PLACEMENT_SURFACES.WALL)</span>
+        </div>
+        <div class="canvas-placeholder__desk">
+          <span class="wireframe-tag">MẶT BÀN LÀM VIỆC 3D (PLACEMENT_SURFACES.DESK)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TẦNG 3: HUD 2D TRẠNG THÁI THỰC HIỆN (#hud-2d-layer)
+         Mặc định ẩn bằng class .hidden khi đang ở màn Chào mừng
+         ======================================================= -->
+    <section id="hud-2d-layer" class="layer-hud-2d hidden" aria-label="Giao diện thao tác đóng gói và trang trí">
+
+      <!-- 3.1. Thanh HUD trên cùng (Flexbox tách trái / phải, xuyên click ở khoảng trống) -->
+      <header class="hud-topbar">
+        <!-- Góc trên bên trái: Cụm nút Merch/Pack & Decor Shop -->
+        <nav class="hud-top-left" aria-label="Điều hướng chế độ chính">
+          <button
+            id="btn-mode-pack"
+            class="hud-action-btn hud-action-btn--pack is-active"
+            type="button"
+            data-target-mode="PACKING"
+            aria-label="Mở ngăn kéo Merch và đóng gói"
+          >
+            <span class="hud-action-btn__icon" aria-hidden="true">♥</span>
+            <span class="hud-action-btn__label">Merch / Pack</span>
+          </button>
+
+          <button
+            id="btn-open-shop"
+            class="hud-action-btn hud-action-btn--shop"
+            type="button"
+            data-target-mode="DECOR"
+            aria-label="Mở cửa hàng Decor Shop"
+          >
+            <span class="hud-action-btn__icon" aria-hidden="true">🛍</span>
+            <span class="hud-action-btn__label">Decor Shop</span>
+          </button>
+        </nav>
+
+        <!-- Góc trên bên phải: Điện thoại (đơn hàng), User PFP & Coin -->
+        <div class="hud-top-right">
+          <button
+            id="btn-open-phone"
+            class="hud-phone-btn"
+            type="button"
+            aria-label="Mở điện thoại xem đơn hàng"
+            title="Đơn hàng mới"
+          >
+            <span class="hud-phone-btn__screen" aria-hidden="true">📱</span>
+            <span id="phone-notify-dot" class="notify-dot is-visible" aria-hidden="true"></span>
+          </button>
+
+          <div class="hud-user-cluster">
+            <button id="user-pfp" class="user-pfp" type="button" aria-label="Hồ sơ người chơi" title="User PFP">
+              <span>PFP</span>
+            </button>
+
+            <div id="coin-display" class="coin-pill" aria-label="Số dư xu hiện tại">
+              <span class="coin-pill__value" id="hud-coins-value">360</span>
+              <span class="coin-pill__unit">COIN</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3.2. Ngăn kéo vật phẩm mở bên trái (#inventory-drawer)
+           Thêm/bỏ class .is-open để trượt ra/vào -->
+      <aside id="inventory-drawer" class="inventory-drawer" aria-label="Ngăn kéo vật phẩm đóng gói">
+        <!-- Nút gạt đóng/mở ngăn kéo -->
+        <button
+          id="btn-toggle-drawer"
+          class="drawer-toggle-tab"
+          type="button"
+          aria-expanded="false"
+          aria-controls="inventory-drawer"
+          title="Đóng / Mở ngăn kéo vật phẩm"
+        >
+          <span class="drawer-toggle-tab__icon" aria-hidden="true">♥</span>
+          <span class="drawer-toggle-tab__arrow" aria-hidden="true">❯</span>
+        </button>
+
+        <!-- Thanh Tab phân loại theo BaseMerchItem & AccessoryItem -->
+        <nav class="drawer-tabs" role="tablist" aria-label="Danh mục vật phẩm">
+          <button class="drawer-tab is-active" role="tab" type="button" data-category="merch">Merch</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="sleeve">Sleeve</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="toploader">Toploader</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="carton">Carton</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="washi">Washi</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="sticker">Sticker</button>
+        </nav>
+
+        <!-- Lưới vật phẩm 3 cột (khớp phác thảo) -->
+        <div id="drawer-grid" class="drawer-grid" role="tabpanel">
+          <!-- Nút Upload ảnh cá nhân (hiển thị trong tab Merch -> isCustom: true) -->
+          <button id="btn-upload-custom-merch" class="drawer-slot drawer-slot--upload" type="button">
+            <span class="drawer-slot__preview">+</span>
+            <span class="drawer-slot__label">Upload Photo</span>
+          </button>
+
+          <!-- Ô giữ chỗ Wireframe (sau này DrawerView.js render từ itemsCatalog.json) -->
+          <div class="drawer-slot" data-item-category="photocard">
+            <div class="drawer-slot__preview">PC</div>
+            <span class="drawer-slot__label">Photocard A</span>
+          </div>
+
+          <div class="drawer-slot" data-item-category="keyring">
+            <div class="drawer-slot__preview">♥</div>
+            <span class="drawer-slot__label">Keyring</span>
+          </div>
+
+          <div class="drawer-slot" data-item-type="sleeve">
+            <div class="drawer-slot__preview">SL</div>
+            <span class="drawer-slot__label">Sleeve Holo</span>
+          </div>
+
+          <div class="drawer-slot" data-item-type="toploader">
+            <div class="drawer-slot__preview">TL</div>
+            <span class="drawer-slot__label">Toploader</span>
+          </div>
+
+          <div class="drawer-slot" data-item-type="sticker">
+            <div class="drawer-slot__preview">★</div>
+            <span class="drawer-slot__label">Sticker</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3.3. Vùng thao tác đóng gói 2D trên mặt bàn (xuyên click vùng trống) -->
+      <div id="packing-2d-workspace" class="packing-workspace" aria-label="Khu vực đóng gói 2D trên bàn">
+        <!-- Khu vực trung tâm lắp ghép MerchPackage (BASE_MERCH -> STICKER) -->
+        <div id="package-dropzone" class="package-dropzone">
+          <span class="wireframe-tag">MERCH PACKAGE (55:85)</span>
+          <small>z-index: 20 → 50</small>
+        </div>
+
+        <!-- Khay phụ kiện nhanh bên phải mặt bàn theo phác thảo (Sleeve & Toploader) -->
+        <div class="desk-quick-trays" aria-label="Khay phụ kiện nhanh trên bàn">
+          <div id="tray-sleeve" class="quick-tray quick-tray--sleeve" data-accessory-type="sleeve">
+            <span>Sleeve</span>
+          </div>
+          <div id="tray-toploader" class="quick-tray quick-tray--toploader" data-accessory-type="toploader">
+            <span>Toploader</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4. Thanh nút thao tác nhanh dưới đáy khi đóng gói -->
+      <footer class="hud-bottom-bar">
+        <button id="btn-back-welcome" class="pill-btn pill-btn--ghost" type="button">Home</button>
+        <button id="btn-snapshot" class="pill-btn pill-btn--secondary" type="button">Chụp ảnh</button>
+        <button id="btn-submit-order" class="pill-btn pill-btn--primary" type="button">Gửi đơn</button>
+      </footer>
+    </section>
+
+    <!-- =======================================================
+         TẦNG 2: MÀN HÌNH CHÀO MỪNG (#welcome-overlay)
+         Phủ trên Canvas 3D ở trạng thái khởi đầu (APP_MODES.HOME)
+         ======================================================= -->
+    <section id="welcome-overlay" class="layer-welcome" aria-label="Màn hình chào mừng KIRAPACK">
+
+      <!-- Rèm lượn sóng phía trên + 2 dây treo ngôi sao + rèm thả hai bên -->
+      <div class="welcome-curtain" aria-hidden="true">
+        <div class="curtain-scallops">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="curtain-drape curtain-drape--left"></div>
+        <div class="curtain-drape curtain-drape--right"></div>
+
+        <div class="hanging-star hanging-star--left">
+          <span class="hanging-star__string"></span>
+          <span class="hanging-star__shape">★</span>
+        </div>
+
+        <div class="hanging-star hanging-star--right">
+          <span class="hanging-star__string"></span>
+          <span class="hanging-star__shape">★</span>
+        </div>
+      </div>
+
+      <!-- Logo KIRA PACK ở trung tâm phía trên -->
+      <header class="welcome-brand">
+        <span class="welcome-brand__sub">PACK</span>
+        <h1 class="welcome-brand__main">KIRA</h1>
+      </header>
+
+      <!-- Vùng bấm vào bàn / nút Start để chuyển sang trạng thái Thực hiện -->
+      <div class="welcome-desk-trigger">
+        <button id="btn-start-game" class="desk-start-hotspot" type="button" data-target-mode="PACKING">
+          <span class="desk-start-hotspot__icons" aria-hidden="true">
+            <span>🫧</span>
+            <span>♥</span>
+            <span>☾</span>
+          </span>
+          <span class="desk-start-hotspot__cta">Bấm vào bàn để bắt đầu đóng gói</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tầng chờ cho Popup Điện thoại / Decor Shop sau này -->
+    <section id="modal-layer" class="layer-modal hidden" aria-hidden="true"></section>
+
+  </main>
+</body>
+</html>
