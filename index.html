@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIRAPACK — Photocard &amp; Merch Packing Simulator</title>
   <link rel="stylesheet" href="css/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- =========================================================
        KHUNG HIỂN THỊ CHUẨN 16:9 (Viewport Wrapper)
-       data-mode khớp APP_MODES: "HOME" | "PACKING" | "DECOR"
+       data-mode khớp APP_STATES: "LOADING" | "WELCOME" | "PACKING" | "DECORATING"
        ========================================================= -->
-  <main id="app-stage" class="viewport-wrapper" data-mode="HOME">
+  <main id="app-stage" class="viewport-wrapper" data-mode="LOADING">
 
     <!-- =======================================================
          TẦNG 1: NỀN CANVAS 3D (#canvas-3d-layer)
@@ -19,16 +27,6 @@
          ======================================================= -->
     <section id="canvas-3d-layer" class="layer-canvas-3d" aria-label="Không gian bàn làm việc 3D">
       <canvas id="three-canvas"></canvas>
-
-      <!-- Khối giữ chỗ Wireframe cho nền 3D (xóa khi gắn Three.js thật) -->
-      <div class="canvas-placeholder" aria-hidden="true">
-        <div class="canvas-placeholder__wall">
-          <span class="wireframe-tag">TẦNG 1: CANVAS 3D — TƯỜNG PEGBOARD (PLACEMENT_SURFACES.WALL)</span>
-        </div>
-        <div class="canvas-placeholder__desk">
-          <span class="wireframe-tag">MẶT BÀN LÀM VIỆC 3D (PLACEMENT_SURFACES.DESK)</span>
-        </div>
-      </div>
     </section>
 
     <!-- =======================================================
@@ -181,46 +179,27 @@
 
     <!-- =======================================================
          TẦNG 2: MÀN HÌNH CHÀO MỪNG (#welcome-overlay)
-         Phủ trên Canvas 3D ở trạng thái khởi đầu (APP_MODES.HOME)
+         Phủ trên Canvas 3D ở trạng thái khởi đầu (APP_STATES.WELCOME)
          ======================================================= -->
     <section id="welcome-overlay" class="layer-welcome" aria-label="Màn hình chào mừng KIRAPACK">
+      <img
+        class="welcome-bg"
+        src="assets/images/ui/welcome_bg.webp"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
+      <img
+        class="welcome-logo"
+        src="assets/images/ui/welcome_logo.webp"
+        alt="KIRAPACK Logo"
+        draggable="false"
+      />
 
-      <!-- Rèm lượn sóng phía trên + 2 dây treo ngôi sao + rèm thả hai bên -->
-      <div class="welcome-curtain" aria-hidden="true">
-        <div class="curtain-scallops">
-          <span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
-        </div>
-
-        <div class="curtain-drape curtain-drape--left"></div>
-        <div class="curtain-drape curtain-drape--right"></div>
-
-        <div class="hanging-star hanging-star--left">
-          <span class="hanging-star__string"></span>
-          <span class="hanging-star__shape">★</span>
-        </div>
-
-        <div class="hanging-star hanging-star--right">
-          <span class="hanging-star__string"></span>
-          <span class="hanging-star__shape">★</span>
-        </div>
-      </div>
-
-      <!-- Logo KIRA PACK ở trung tâm phía trên -->
-      <header class="welcome-brand">
-        <span class="welcome-brand__sub">PACK</span>
-        <h1 class="welcome-brand__main">KIRA</h1>
-      </header>
-
-      <!-- Vùng bấm vào bàn / nút Start để chuyển sang trạng thái Thực hiện -->
-      <div class="welcome-desk-trigger">
-        <button id="btn-start-game" class="desk-start-hotspot" type="button" data-target-mode="PACKING">
-          <span class="desk-start-hotspot__icons" aria-hidden="true">
-            <span>🫧</span>
-            <span>♥</span>
-            <span>☾</span>
-          </span>
-          <span class="desk-start-hotspot__cta">Bấm vào bàn để bắt đầu đóng gói</span>
+      <div class="welcome-actions">
+        <p id="welcome-loading-status" class="welcome-loading-status" role="status" aria-live="polite">Đang dọn bàn...</p>
+        <button id="btn-start-game" class="welcome-start-btn hidden" type="button" disabled>
+          START
         </button>
       </div>
     </section>
@@ -229,5 +208,7 @@
     <section id="modal-layer" class="layer-modal hidden" aria-hidden="true"></section>
 
   </main>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -73,14 +73,14 @@ body {
   user-select: none;
 }
 
-/* Khung sân khấu chuẩn 16:9, tự co giãn vừa màn hình mà không bị tràn */
+/* Khung sân khấu tràn viền 100% viewport */
 .viewport-wrapper {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-wall-placeholder);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
 
 /* Class tiện ích ẩn hoàn toàn tầng không hoạt động */
@@ -115,34 +115,6 @@ body {
   height: 100%;
 }
 
-/* Khối giữ chỗ giả lập tường + mặt bàn 3D để kiểm thử layout */
-.canvas-placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  pointer-events: none;
-}
-
-.canvas-placeholder__wall {
-  flex: 0 0 52%;
-  background: linear-gradient(180deg, #fff5fa 0%, #f7effd 100%);
-  border-bottom: 3px solid rgba(143, 122, 230, 0.25);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 12px;
-}
-
-.canvas-placeholder__desk {
-  flex: 1;
-  background: linear-gradient(180deg, #efe7ff 0%, #e5dafc 100%);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 12px;
-}
-
 /* =========================================================
    4. TẦNG 2: MÀN HÌNH CHÀO MỪNG (#welcome-overlay)
    ========================================================= */
@@ -150,168 +122,107 @@ body {
   position: absolute;
   inset: 0;
   z-index: var(--z-welcome-overlay);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5% 6% 4%;
-  background: rgba(255, 250, 254, 0.35);
-  backdrop-filter: blur(2px);
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 550ms ease, visibility 550ms ease;
 }
 
-/* --- 4.1. Rèm lượn sóng, rèm thả 2 bên và 2 ngôi sao treo --- */
-.welcome-curtain {
+.layer-welcome.is-fading-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.welcome-bg {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.curtain-scallops {
-  position: absolute;
-  top: 0;
-  left: -2%;
-  width: 104%;
-  height: 13%;
-  display: flex;
-}
-
-.curtain-scallops span {
-  flex: 1;
-  background: rgba(255, 198, 220, 0.82);
-  border: 2px dashed var(--color-primary);
-  border-top: none;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-}
-
-.curtain-drape {
-  position: absolute;
-  top: 10%;
-  bottom: 18%;
-  width: 10%;
-  background: rgba(255, 214, 230, 0.38);
-  border-style: dashed;
-  border-color: var(--color-primary);
-  border-width: 0 2px;
-}
-
-.curtain-drape--left {
-  left: 6%;
-}
-
-.curtain-drape--right {
-  right: 6%;
-}
-
-.hanging-star {
-  position: absolute;
-  top: 10%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hanging-star--left {
-  left: 5.5%;
-}
-
-.hanging-star--right {
-  right: 5.5%;
-}
-
-.hanging-star__string {
-  width: 2px;
-  height: clamp(28px, 6vh, 56px);
-  border-left: 2px dashed var(--color-primary);
-}
-
-.hanging-star__shape {
-  font-size: clamp(1.4rem, 3vw, 2.3rem);
-  line-height: 1;
-  color: var(--color-primary);
-  text-shadow: 0 4px 10px rgba(255, 107, 157, 0.3);
-}
-
-/* --- 4.2. Logo KIRA PACK --- */
-.welcome-brand {
-  position: relative;
-  margin-top: 6%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  z-index: 2;
-}
-
-.welcome-brand__sub {
-  align-self: flex-end;
-  margin-right: 4px;
-  margin-bottom: -6px;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: clamp(0.75rem, 1.4vw, 1.05rem);
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
-.welcome-brand__main {
-  font-size: clamp(2.6rem, 6.8vw, 5.2rem);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  line-height: 0.95;
-  color: #ffffff;
-  -webkit-text-stroke: 3px var(--color-primary);
-  text-shadow: 0 8px 0 rgba(255, 107, 157, 0.28);
-}
-
-/* --- 4.3. Vùng mặt bàn bấm Start --- */
-.welcome-desk-trigger {
-  position: relative;
-  z-index: 2;
-  width: 68%;
-  height: 44%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.desk-start-hotspot {
   width: 100%;
   height: 100%;
-  border: 2.5px dashed var(--color-primary);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.52);
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.welcome-logo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(100%, calc(100dvh * 16 / 9));
+  height: min(100%, calc(100vw * 9 / 16));
+  max-width: 1600px;
+  max-height: 900px;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 8px 18px rgba(255, 148, 184, 0.3));
+}
+
+.welcome-actions {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  transform: translateX(-50%);
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  cursor: pointer;
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
+  gap: 12px;
 }
 
-.desk-start-hotspot:hover {
-  transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.78);
-}
-
-.desk-start-hotspot__icons {
-  display: flex;
-  gap: 28px;
-  font-size: clamp(1.3rem, 2.5vw, 2rem);
-  color: var(--color-primary);
-}
-
-.desk-start-hotspot__cta {
-  padding: 10px 24px;
+.welcome-loading-status {
+  padding: 10px 26px;
   border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: clamp(0.82rem, 1.3vw, 1rem);
+  border: 2px solid #FFD1E1;
+  background: rgba(255, 255, 255, 0.9);
+  color: #5A4A6A;
+  font-size: clamp(0.88rem, 1.4vw, 1.05rem);
   font-weight: 700;
+  letter-spacing: 0.03em;
   box-shadow: var(--shadow-soft);
+  animation: kira-loading-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes kira-loading-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.welcome-start-btn {
+  padding: 13px 46px;
+  border: 3px solid #FFFFFF;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #FF94B8 0%, #ff78a6 100%);
+  color: #FFFFFF;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(255, 148, 184, 0.45);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.welcome-start-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 28px rgba(255, 148, 184, 0.55);
+}
+
+.welcome-start-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.welcome-start-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* =========================================================
@@ -322,6 +233,7 @@ body {
   inset: 0;
   z-index: var(--z-hud-2d);
   pointer-events: none; /* Không chặn thao tác xoay/click xuống Canvas 3D */
+  transition: opacity 450ms ease;
 }
 
 /* --- 5.1. Thanh HUD trên cùng --- */
