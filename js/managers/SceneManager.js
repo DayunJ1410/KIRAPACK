@@ -59,6 +59,8 @@ export class SceneManager {
     this.floorMesh = null;
     this.rafId = null;
     this.isRunning = false;
+    /** @type {Set<(delta: number) => void>} */
+    this.updateCallbacks = new Set();
 
     this.setupLighting();
     this.setupStudioBackdrop();
@@ -243,6 +245,26 @@ export class SceneManager {
   }
 
   /**
+   * Register a per-frame update callback executed before rendering.
+   * Returns an unsubscribe function.
+   * @param {(delta: number) => void} callback
+   * @returns {() => void}
+   */
+  addUpdateCallback(callback) {
+    if (typeof callback !== 'function') return () => {};
+    this.updateCallbacks.add(callback);
+    return () => this.removeUpdateCallback(callback);
+  }
+
+  /**
+   * Unregister a per-frame update callback.
+   * @param {(delta: number) => void} callback
+   */
+  removeUpdateCallback(callback) {
+    this.updateCallbacks.delete(callback);
+  }
+
+  /**
    * Start the render loop.
    */
   start() {
@@ -254,6 +276,9 @@ export class SceneManager {
       this.rafId = requestAnimationFrame(tick);
       const delta = this.clock.getDelta();
       this.cameraController.update(delta);
+      for (const cb of this.updateCallbacks) {
+        cb(delta);
+      }
       this.renderer.render(this.scene, this.camera);
     };
     tick();
@@ -275,6 +300,7 @@ export class SceneManager {
    */
   dispose() {
     this.stop();
+    this.updateCallbacks.clear();
     window.removeEventListener('resize', this._onResize);
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
