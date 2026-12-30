@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "photocards": [
+    {
+      "id": "pc_01",
+      "name": "Kira Idol Card #01",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/2.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_02",
+      "name": "Kira Idol Card #02",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/3.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_03",
+      "name": "Kira Idol Card #03",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/4.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_04",
+      "name": "Kira Idol Card #04",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/5.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_05",
+      "name": "Kira Idol Card #05",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/7.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_06",
+      "name": "Kira Idol Card #06",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/8.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_07",
+      "name": "Kira Idol Card #07",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/9.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_08",
+      "name": "Kira Idol Card #08",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/10.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_09",
+      "name": "Kira Idol Card #09",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/11.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_10",
+      "name": "Kira Idol Card #10",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/12.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_11",
+      "name": "Kira Idol Card #11",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/13.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_12",
+      "name": "Kira Idol Card #12",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/14.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_13",
+      "name": "Kira Idol Card #13",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/15.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_14",
+      "name": "Kira Idol Card #14",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/16.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_15",
+      "name": "Kira Idol Card #15",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/17.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_16",
+      "name": "Kira Idol Card #16",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/18.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_17",
+      "name": "Kira Idol Card #17",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/19.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_18",
+      "name": "Kira Idol Card #18",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/20.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_19",
+      "name": "Kira Idol Card #19",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/21.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_20",
+      "name": "Kira Idol Card #20",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/22.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_21",
+      "name": "Kira Idol Card #21",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/23.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_22",
+      "name": "Kira Idol Card #22",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/24.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_23",
+      "name": "Kira Idol Card #23",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/25.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_24",
+      "name": "Kira Idol Card #24",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/26.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    },
+    {
+      "id": "pc_25",
+      "name": "Kira Idol Card #25",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/27.png",
+      "backImage": "assets/images/photocard/back/1.png"
+    },
+    {
+      "id": "pc_26",
+      "name": "Kira Idol Card #26",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/28.png",
+      "backImage": "assets/images/photocard/back/6.png"
+    },
+    {
+      "id": "pc_27",
+      "name": "Kira Idol Card #27",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/29.png",
+      "backImage": "assets/images/photocard/back/29ee38c0fb51eced74e9e77ff223267a.jpg"
+    },
+    {
+      "id": "pc_28",
+      "name": "Kira Idol Card #28",
+      "type": "photocard",
+      "frontImage": "assets/images/photocard/front/30.png",
+      "backImage": "assets/images/photocard/back/93274a59008d3dacdcd2f0a500184bfd.jpg"
+    }
+  ],
+  "sleeves": [
+    {
+      "id": "sleeve_clear_01",
+      "name": "Clear Glossy Sleeve",
+      "type": "sleeve",
+      "materialType": "clear",
+      "color": "#FFFFFF",
+      "dimensions": {
+        "width": 0.58,
+        "height": 0.88,
+        "thickness": 0.002,
+        "gap": 0.014
+      },
+      "price": 0
+    },
+    {
+      "id": "sleeve_holo_01",
+      "name": "Starlight Holo Sleeve",
+      "type": "sleeve",
+      "materialType": "holo",
+      "color": "#FFF5C2",
+      "dimensions": {
+        "width": 0.58,
+        "height": 0.88,
+        "thickness": 0.002,
+        "gap": 0.014
+      },
+      "price": 25
+    },
+    {
+      "id": "sleeve_tint_pink_01",
+      "name": "Soft Pink Tint Sleeve",
+      "type": "sleeve",
+      "materialType": "tint",
+      "color": "#FFD1E1",
+      "dimensions": {
+        "width": 0.58,
+        "height": 0.88,
+        "thickness": 0.002,
+        "gap": 0.014
+      },
+      "price": 20
+    },
+    {
+      "id": "sleeve_tint_sky_01",
+      "name": "Sky Pastel Tint Sleeve",
+      "type": "sleeve",
+      "materialType": "tint",
+      "color": "#C8E4FF",
+      "dimensions": {
+        "width": 0.58,
+        "height": 0.88,
+        "thickness": 0.002,
+        "gap": 0.014
+      },
+      "price": 20
+    }
+  ],
+  "toploaders": [
+    {
+      "id": "toploader_clear_01",
+      "name": "Crystal Clear Toploader",
+      "type": "toploader",
+      "materialType": "clear",
+      "color": "#FFFFFF",
+      "dimensions": {
+        "width": 0.62,
+        "height": 0.92,
+        "thickness": 0.005,
+        "gap": 0.028
+      },
+      "price": 0
+    },
+    {
+      "id": "toploader_holo_01",
+      "name": "Kira Prism Holo Toploader",
+      "type": "toploader",
+      "materialType": "holo",
+      "color": "#FF94B8",
+      "dimensions": {
+        "width": 0.62,
+        "height": 0.92,
+        "thickness": 0.005,
+        "gap": 0.028
+      },
+      "price": 40
+    },
+    {
+      "id": "toploader_tint_sky_01",
+      "name": "Sky Pastel Tint Toploader",
+      "type": "toploader",
+      "materialType": "tint",
+      "color": "#C8E4FF",
+      "dimensions": {
+        "width": 0.62,
+        "height": 0.92,
+        "thickness": 0.005,
+        "gap": 0.028
+      },
+      "price": 35
+    },
+    {
+      "id": "toploader_tint_cream_01",
+      "name": "Cream Star Tint Toploader",
+      "type": "toploader",
+      "materialType": "tint",
+      "color": "#FFF5C2",
+      "dimensions": {
+        "width": 0.62,
+        "height": 0.92,
+        "thickness": 0.005,
+        "gap": 0.028
+      },
+      "price": 35
+    }
+  ],
+  "stickers": [],
+  "merch": [],
+  "decor": [
+    {
+      "id": "decor_succulent_01",
+      "name": "Succulent Pot Plant",
+      "type": "decor",
+      "modelPath": "assets/model/decor/pot_plant_with_succulent.glb",
+      "thumbnail": null,
+      "price": 60,
+      "placementSurface": "DESK"
+    },
+    {
+      "id": "decor_controller_01",
+      "name": "White Game Controller",
+      "type": "decor",
+      "modelPath": "assets/model/decor/xbox_controller_white.glb",
+      "thumbnail": null,
+      "price": 90,
+      "placementSurface": "DESK"
+    },
+    {
+      "id": "decor_cd_player_01",
+      "name": "Wall-Mounted CD Player",
+      "type": "decor",
+      "modelPath": "assets/model/decor/wall-mounted_cd_player.glb",
+      "thumbnail": null,
+      "price": 120,
+      "placementSurface": "WALL"
+    },
+    {
+      "id": "decor_pegboard_01",
+      "name": "Pastel Pegboard Set A",
+      "type": "decor",
+      "modelPath": "assets/model/decor/pegboard1.glb",
+      "thumbnail": null,
+      "price": 150,
+      "placementSurface": "WALL"
+    },
+    {
+      "id": "decor_pegboard_02",
+      "name": "Pastel Pegboard Set B",
+      "type": "decor",
+      "modelPath": "assets/model/decor/pegboard2.glb",
+      "thumbnail": null,
+      "price": 180,
+      "placementSurface": "WALL"
+    }
+  ]
+}
