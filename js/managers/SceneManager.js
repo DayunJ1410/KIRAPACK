@@ -7,12 +7,15 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EVENTS } from '../core/Constants.js';
+import { EVENTS, PLACEMENT_SURFACES } from '../core/Constants.js';
 import eventBus from '../core/EventBus.js';
 import CameraController from './CameraController.js';
 
 const STUDIO_BG_COLOR = 0xf6eeff;
 const TARGET_DESK_WIDTH = 3.2;
+const WALL_WIDTH = 16;
+const WALL_HEIGHT = 8;
+const WALL_BACK_OFFSET = 0.005;
 const BASE_FOV = 42;
 const MAX_FOV = 65;
 const REFERENCE_ASPECT = 16 / 9;
@@ -106,13 +109,15 @@ export class SceneManager {
    * Create soft pastel wall and floor planes framing the 3D desk.
    */
   setupStudioBackdrop() {
-    const wallGeo = new THREE.PlaneGeometry(14, 8);
+    const wallGeo = new THREE.PlaneGeometry(WALL_WIDTH, WALL_HEIGHT);
     const wallMat = new THREE.MeshStandardMaterial({
       color: 0xfef4fa,
       roughness: 0.92,
       metalness: 0.0
     });
     this.wallMesh = new THREE.Mesh(wallGeo, wallMat);
+    this.wallMesh.name = 'wall_surface';
+    this.wallMesh.userData.surface = PLACEMENT_SURFACES.WALL;
     this.wallMesh.position.set(0, 1.8, -0.95);
     this.wallMesh.receiveShadow = true;
     this.scene.add(this.wallMesh);
@@ -128,6 +133,29 @@ export class SceneManager {
     this.floorMesh.position.set(0, -1.56, 0);
     this.floorMesh.receiveShadow = true;
     this.scene.add(this.floorMesh);
+  }
+
+  /**
+   * Position wall_surface flush against the back edge of the normalized desk.
+   * @param {THREE.Box3} deskBounds
+   */
+  alignWallToDesk(deskBounds) {
+    if (!this.wallMesh || !deskBounds) return;
+    const centerX = (deskBounds.min.x + deskBounds.max.x) * 0.5;
+    this.wallMesh.position.set(
+      centerX,
+      deskBounds.min.y + WALL_HEIGHT * 0.5,
+      deskBounds.min.z - WALL_BACK_OFFSET
+    );
+    this.wallMesh.updateMatrixWorld(true);
+  }
+
+  /**
+   * Return the 3D wall surface mesh for Raycaster placement.
+   * @returns {THREE.Mesh|null}
+   */
+  getWallSurface() {
+    return this.wallMesh;
   }
 
   /**
@@ -162,9 +190,7 @@ export class SceneManager {
           if (this.floorMesh) {
             this.floorMesh.position.y = finalBox.min.y;
           }
-          if (this.wallMesh) {
-            this.wallMesh.position.z = finalBox.min.z - 0.15;
-          }
+          this.alignWallToDesk(finalBox);
 
           model.traverse((child) => {
             if (child.isMesh) {
@@ -178,7 +204,8 @@ export class SceneManager {
 
           eventBus.emit(EVENTS.ASSETS_LOADED, {
             modelPath,
-            deskBounds: finalBox
+            deskBounds: finalBox,
+            wallSurface: this.wallMesh
           });
 
           resolve(model);
