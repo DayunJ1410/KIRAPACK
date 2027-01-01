@@ -9,6 +9,7 @@ import { APP_STATES, EVENTS, ITEM_TYPES } from './core/Constants.js';
 import eventBus from './core/EventBus.js';
 import DragDropManager from './managers/DragDropManager.js';
 import SceneManager from './managers/SceneManager.js';
+import DrawerView from './ui/DrawerView.js';
 
 const DESK_MODEL_PATH = 'assets/model/desk.glb';
 const ITEMS_CATALOG_PATH = 'data/itemsCatalog.json';
@@ -32,6 +33,7 @@ const PACKING_TEST_CONFIG = Object.freeze({
 
 let sceneManager = null;
 let dragDropManager = null;
+let drawerView = null;
 let audioContext = null;
 let currentState = APP_STATES.LOADING;
 let isTransitioning = false;
@@ -71,6 +73,27 @@ function unlockAudioContext() {
   } catch (error) {
     console.warn('[main] Could not unlock AudioContext:', error);
   }
+}
+
+/**
+ * Chuẩn bị catalog cho Ngăn kéo: nếu stickers trong itemsCatalog.json đang rỗng,
+ * bổ sung 3 sticker thử nghiệm từ PACKING_TEST_CONFIG để dùng được ngay tab Sticker.
+ * @param {object|null} catalog
+ * @returns {object|null}
+ */
+function buildDrawerCatalog(catalog) {
+  if (!catalog) return null;
+  const hasStickers = Array.isArray(catalog.stickers) && catalog.stickers.length > 0;
+  const stickers = hasStickers
+    ? catalog.stickers
+    : PACKING_TEST_CONFIG.TEST_STICKER_VARIANTS.map((variant) => ({
+        id: `test_sticker_${variant}`,
+        name: `Kira ${variant} Sticker`,
+        type: ITEM_TYPES.STICKER,
+        image: null,
+        variant
+      }));
+  return { ...catalog, stickers };
 }
 
 /**
@@ -319,7 +342,12 @@ function bootstrap() {
     hudLayer: document.getElementById('hud-2d-layer'),
     backWelcomeBtn: document.getElementById('btn-back-welcome'),
     traySleeve: document.getElementById('tray-sleeve'),
-    trayToploader: document.getElementById('tray-toploader')
+    trayToploader: document.getElementById('tray-toploader'),
+    drawer: document.getElementById('inventory-drawer'),
+    drawerToggle: document.getElementById('btn-toggle-drawer'),
+    packBtn: document.getElementById('btn-mode-pack'),
+    drawerTabs: document.getElementById('drawer-tabs'),
+    drawerGrid: document.getElementById('drawer-grid')
   };
 
   if (!dom.appStage || !dom.canvasLayer || !dom.canvas) {
@@ -357,9 +385,21 @@ function bootstrap() {
   sceneManager.addUpdateCallback((delta) => dragDropManager.update(delta));
   sceneManager.start();
 
+  if (dom.drawer && dom.drawerGrid) {
+    drawerView = new DrawerView({
+      drawerEl: dom.drawer,
+      toggleBtn: dom.drawerToggle,
+      packBtn: dom.packBtn,
+      tabsEl: dom.drawerTabs,
+      gridEl: dom.drawerGrid
+    });
+  }
+
   bindPackingTestControls(dom);
 
   loadItemsCatalog().then(() => {
+    dragDropManager?.setDefaultCardData(itemsCatalog?.photocards?.[0] ?? null);
+    drawerView?.setCatalog(buildDrawerCatalog(itemsCatalog) ?? {});
     if (currentState === APP_STATES.PACKING) {
       ensureSamplePhotocard();
     }
@@ -372,6 +412,7 @@ function bootstrap() {
   });
 
   window.addEventListener('beforeunload', () => {
+    drawerView?.dispose();
     dragDropManager?.dispose();
     sceneManager?.dispose();
   });

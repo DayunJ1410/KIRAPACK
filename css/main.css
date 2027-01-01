@@ -528,6 +528,108 @@ body {
   line-height: 1.2;
 }
 
+/* Trạng thái tương tác, thumbnail và vùng mở rộng của DrawerView */
+.inventory-drawer {
+  touch-action: pan-y;
+}
+
+.drawer-grid {
+  overscroll-behavior: contain;
+  align-content: start;
+}
+
+.drawer-slot {
+  font: inherit;
+  cursor: pointer;
+}
+
+.drawer-slot:focus-visible {
+  outline: 2px solid #FF94B8;
+  outline-offset: 2px;
+}
+
+.drawer-slot.is-active {
+  border-style: solid;
+  border-color: #FF94B8;
+  background: #FFD1E1;
+  box-shadow: 0 0 0 2px rgba(255, 148, 184, 0.35);
+}
+
+.drawer-slot.is-active .drawer-slot__label {
+  color: #5A4A6A;
+  font-weight: 800;
+}
+
+.drawer-slot__preview {
+  overflow: hidden;
+  position: relative;
+}
+
+.drawer-slot__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.drawer-slot__preview--shell {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.85), var(--shell-color, #FFFFFF));
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.drawer-slot__preview--toploader {
+  border-width: 4px;
+  border-radius: 4px;
+}
+
+.drawer-slot__preview--shell.is-holo {
+  background: linear-gradient(135deg, #C8E4FF 0%, #FFD1E1 50%, #FFF5C2 100%);
+}
+
+.drawer-slot__badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #5A4A6A;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.drawer-slot__preview--sticker {
+  aspect-ratio: 1 / 1;
+  font-size: 1.6rem;
+  color: #FF94B8;
+  background: #FFF5C2;
+  border-radius: 50%;
+}
+
+.drawer-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px 8px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border: 1.5px dashed var(--border-wire);
+  border-radius: var(--radius-sm);
+}
+
+.drawer-card-extension {
+  grid-column: 1 / -1;
+}
+
+.drawer-card-extension:empty {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .drawer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* --- 5.3. Vùng thao tác đóng gói 2D trên mặt bàn --- */
 .packing-workspace {
   position: absolute;

@@ -62,6 +62,7 @@ export const EVENTS = Object.freeze({
 
   // Đóng gói 3D
   ITEM_SPAWNED: 'packing:item_spawned',
+  DRAWER_ITEM_SELECTED: 'drawer:item_selected', // Chọn vật phẩm trong ngăn kéo -> áp dụng lên bàn 3D
   CARD_INSERTED: 'packing:card_inserted',
   PACKAGE_FLIPPED: 'packing:package_flipped',
   STICKER_APPLIED: 'packing:sticker_applied',

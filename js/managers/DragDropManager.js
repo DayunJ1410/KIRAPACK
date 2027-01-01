@@ -55,7 +55,14 @@ export const DRAG_DROP_CONFIG = Object.freeze({
   // [TUNABLE] Độ cao đặt Sticker rời trên mặt bàn sau khi thu nhỏ tỷ lệ
   LOOSE_ITEM_REST_Y: 0.004,
   // [TUNABLE] Biên dự phòng khi thả Sticker ngay gần mép gói hàng
-  STICKER_DROP_MARGIN: 0.025
+  STICKER_DROP_MARGIN: 0.025,
+
+  // [TUNABLE] Biên độ lệch ngẫu nhiên (local, trước scale) khi dán Sticker chọn từ ngăn kéo
+  DRAWER_STICKER_JITTER: 0.14,
+  // [TUNABLE] Vị trí spawn Sleeve rời dự phòng khi không lồng được (đã có Toploader)
+  DRAWER_FALLBACK_LOOSE_POS: Object.freeze({ x: 0.78, z: -0.05 }),
+  // [TUNABLE] Vị trí mặc định khi tạo Photocard từ ngăn kéo lúc bàn đang trống
+  DRAWER_DEFAULT_CARD_POS: Object.freeze({ x: 0, z: 0 })
 });
 
 const INTERACTION_MODES = Object.freeze({
@@ -94,6 +101,7 @@ export class DragDropManager {
 
     this.currentState = APP_STATES.LOADING;
     this.deskBounds = null;
+    this._defaultCardData = null;
 
     /** @type {MerchPackage|null} */
     this.activePackage = null;
@@ -115,6 +123,9 @@ export class DragDropManager {
       }),
       eventBus.on(EVENTS.STATE_CHANGED, (payload) => {
         this._handleStateChange(payload?.state);
+      }),
+      eventBus.on(EVENTS.DRAWER_ITEM_SELECTED, (payload) => {
+        this.applyDrawerItem(payload);
       })
     ];
 
@@ -231,6 +242,100 @@ export class DragDropManager {
    */
   getActivePackage() {
     return this.activePackage;
+  }
+
+  /**
+   * Lưu dữ liệu Photocard mặc định để tự tạo card nền khi bàn đang trống mà chọn phụ kiện.
+   * @param {object|null} cardData
+   */
+  setDefaultCardData(cardData) {
+    this._defaultCardData = cardData || null;
+  }
+
+  /**
+   * Áp dụng vật phẩm được chọn từ Ngăn kéo (DrawerView) lên bàn 3D.
+   * @param {{ itemType?: string, itemData?: object }} payload
+   * @returns {boolean}
+   */
+  applyDrawerItem(payload) {
+    const itemData = payload?.itemData;
+    const itemType = payload?.itemType ?? itemData?.type;
+    if (this.currentState !== APP_STATES.PACKING || !itemData || !itemType) {
+      return false;
+    }
+
+    this._cancelActiveInteraction();
+
+    if (itemType === ITEM_TYPES.PHOTOCARD) {
+      return this._swapPhotocard(itemData);
+    }
+
+    if (
+      itemType === ITEM_TYPES.SLEEVE ||
+      itemType === ITEM_TYPES.TOPLOADER ||
+      itemType === ITEM_TYPES.STICKER
+    ) {
+      if (!this.activePackage && this._defaultCardData) {
+        this.spawnPackage(this._defaultCardData, DRAG_DROP_CONFIG.DRAWER_DEFAULT_CARD_POS);
+      }
+      const pkg = this.activePackage;
+      if (!pkg) return false;
+
+      if (itemType === ITEM_TYPES.SLEEVE) {
+        if (pkg.attachSleeve(itemData)) {
+          return true;
+        }
+        // Đã có Toploader nên không lồng Sleeve ra ngoài được -> đặt Sleeve rời cạnh bàn
+        this.clearLooseItemsByType(ITEM_TYPES.SLEEVE);
+        return Boolean(
+          this.spawnLooseItem(itemData, DRAG_DROP_CONFIG.DRAWER_FALLBACK_LOOSE_POS)
+        );
+      }
+
+      if (itemType === ITEM_TYPES.TOPLOADER) {
+        return pkg.attachToploader(itemData);
+      }
+
+      if (pkg.isInspecting) {
+        pkg.resetFlat();
+      }
+      const jitter = DRAG_DROP_CONFIG.DRAWER_STICKER_JITTER;
+      const localPoint = {
+        x: (Math.random() * 2 - 1) * jitter,
+        y: (Math.random() * 2 - 1) * jitter
+      };
+      pkg.addSticker(itemData, localPoint, pkg.isFlipped ? -1 : 1);
+      return true;
+    }
+
+    console.warn('[DragDropManager] Loại vật phẩm từ ngăn kéo chưa hỗ trợ:', itemType);
+    return false;
+  }
+
+  /**
+   * Đổi mẫu Photocard hiện tại trên bàn và giữ lại Sleeve / Toploader đang lồng (bỏ Sticker cũ).
+   * @param {object} cardData
+   * @returns {boolean}
+   */
+  _swapPhotocard(cardData) {
+    if (this.activePackage?.cardData?.id && this.activePackage.cardData.id === cardData.id) {
+      return true;
+    }
+
+    const pos = this.activePackage
+      ? { x: this.activePackage.group.position.x, z: this.activePackage.group.position.z }
+      : DRAG_DROP_CONFIG.DRAWER_DEFAULT_CARD_POS;
+    const prevSleeve = this.activePackage?.sleeveData ?? null;
+    const prevToploader = this.activePackage?.toploaderData ?? null;
+
+    const pkg = this.spawnPackage(cardData, pos);
+    if (prevSleeve) {
+      pkg.attachSleeve(prevSleeve);
+    }
+    if (prevToploader) {
+      pkg.attachToploader(prevToploader);
+    }
+    return true;
   }
 
   /**

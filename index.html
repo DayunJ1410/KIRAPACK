@@ -104,49 +104,17 @@
           <span class="drawer-toggle-tab__arrow" aria-hidden="true">❯</span>
         </button>
 
-        <!-- Thanh Tab phân loại theo BaseMerchItem & AccessoryItem -->
-        <nav class="drawer-tabs" role="tablist" aria-label="Danh mục vật phẩm">
-          <button class="drawer-tab is-active" role="tab" type="button" data-category="merch">Merch</button>
-          <button class="drawer-tab" role="tab" type="button" data-category="sleeve">Sleeve</button>
-          <button class="drawer-tab" role="tab" type="button" data-category="toploader">Toploader</button>
-          <button class="drawer-tab" role="tab" type="button" data-category="carton">Carton</button>
-          <button class="drawer-tab" role="tab" type="button" data-category="washi">Washi</button>
-          <button class="drawer-tab" role="tab" type="button" data-category="sticker">Sticker</button>
+        <!-- Thanh Tab phân loại vật phẩm -->
+        <nav id="drawer-tabs" class="drawer-tabs" role="tablist" aria-label="Danh mục vật phẩm">
+          <button class="drawer-tab is-active" role="tab" type="button" data-category="photocard" aria-selected="true">Card</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="sleeve" aria-selected="false">Sleeve</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="toploader" aria-selected="false">Toploader</button>
+          <button class="drawer-tab" role="tab" type="button" data-category="sticker" aria-selected="false">Sticker</button>
         </nav>
 
-        <!-- Lưới vật phẩm 3 cột (khớp phác thảo) -->
-        <div id="drawer-grid" class="drawer-grid" role="tabpanel">
-          <!-- Nút Upload ảnh cá nhân (hiển thị trong tab Merch -> isCustom: true) -->
-          <button id="btn-upload-custom-merch" class="drawer-slot drawer-slot--upload" type="button">
-            <span class="drawer-slot__preview">+</span>
-            <span class="drawer-slot__label">Upload Photo</span>
-          </button>
-
-          <!-- Ô giữ chỗ Wireframe (sau này DrawerView.js render từ itemsCatalog.json) -->
-          <div class="drawer-slot" data-item-category="photocard">
-            <div class="drawer-slot__preview">PC</div>
-            <span class="drawer-slot__label">Photocard A</span>
-          </div>
-
-          <div class="drawer-slot" data-item-category="keyring">
-            <div class="drawer-slot__preview">♥</div>
-            <span class="drawer-slot__label">Keyring</span>
-          </div>
-
-          <div class="drawer-slot" data-item-type="sleeve">
-            <div class="drawer-slot__preview">SL</div>
-            <span class="drawer-slot__label">Sleeve Holo</span>
-          </div>
-
-          <div class="drawer-slot" data-item-type="toploader">
-            <div class="drawer-slot__preview">TL</div>
-            <span class="drawer-slot__label">Toploader</span>
-          </div>
-
-          <div class="drawer-slot" data-item-type="sticker">
-            <div class="drawer-slot__preview">★</div>
-            <span class="drawer-slot__label">Sticker</span>
-          </div>
+        <!-- Lưới vật phẩm 2-3 cột (do DrawerView.js render từ itemsCatalog.json) -->
+        <div id="drawer-grid" class="drawer-grid" role="tabpanel" aria-live="polite">
+          <!-- DrawerView.js render ô vật phẩm từ itemsCatalog.json -->
         </div>
       </aside>
 
